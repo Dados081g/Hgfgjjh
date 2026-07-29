@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Game Hub</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0d1117);
+      --text: var(--tg-theme-text-color, #e6edf3);
+      --hint: var(--tg-theme-hint-color, #8b949e);
+      --button: var(--tg-theme-button-color, #f0a500);
+      --button-text: var(--tg-theme-button-text-color, #0d1117);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #161b22);
+      --section-bg: var(--tg-theme-section-bg-color, #161b22);
+      --accent: #f0a500;
+      --accent-glow: rgba(240, 165, 0, 0.35);
+      --card-border: rgba(240, 165, 0, 0.25);
+      --success: #3fb950;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(240, 165, 0, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(240, 165, 0, 0.06), transparent);
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 20px 0 28px;
+      position: relative;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(240, 165, 0, 0.12);
+      border: 1px solid var(--card-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, #f0a500 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--hint);
+      font-size: 14px;
+    }
+
+    /* Menu grid */
+    .menu-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--hint);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+      padding-left: 4px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .game-card {
+      position: relative;
+      background: var(--secondary-bg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 20px;
+      padding: 20px 14px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .game-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(240, 165, 0, 0.08), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .game-card:active {
+      transform: scale(0.96);
+    }
+
+    .game-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 24px var(--accent-glow);
+    }
+
+    .game-card.active::before {
+      opacity: 1;
+    }
+
+    .game-card.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .game-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: linear-gradient(145deg, #1c2128, #0d1117);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .game-card.pubg .game-icon {
+      background: linear-gradient(145deg, #2a1f0a, #1a1408);
+      border-color: rgba(240, 165, 0, 0.3);
+      box-shadow: 0 4px 16px rgba(240, 165, 0, 0.2);
+    }
+
+    .game-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .game-status {
+      font-size: 11px;
+      color: var(--hint);
+      position: relative;
+      z-index: 1;
+    }
+
+    .game-card.active .game-status {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .soon-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(139, 148, 158, 0.2);
+      color: var(--hint);
+      padding: 3px 7px;
+      border-radius: 6px;
+      z-index: 1;
+    }
+
+    /* Result panel */
+    .result-panel {
+      display: none;
+      margin-top: 20px;
+      animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .result-panel.visible {
+      display: block;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-card {
+      background: linear-gradient(160deg, #1a1408 0%, #161b22 50%, #0d1117 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 30px var(--accent-glow);
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 30%, rgba(240, 165, 0, 0.1), transparent 50%);
+      pointer-events: none;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .result-id {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+      text-shadow: 0 0 20px var(--accent-glow);
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .result-sub {
+      font-size: 13px;
+      color: var(--hint);
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #f0a500, #e89400);
+      color: #0d1117;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 28px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(240, 165, 0, 0.4);
+      position: relative;
+      width: 100%;
+      max-width: 240px;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 8px rgba(240, 165, 0, 0.3);
+    }
+
+    .copy-btn.copied {
+      background: linear-gradient(135deg, #3fb950, #2ea043);
+      box-shadow: 0 4px 16px rgba(63, 185, 80, 0.4);
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      color: var(--hint);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 8px;
+      transition: color 0.2s;
+    }
+
+    .back-link:active {
+      color: var(--text);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: auto;
+      padding-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--hint);
+      opacity: 0.7;
+    }
+
+    /* Haptic feedback simulation */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      transform: scale(0);
+      animation: ripple 0.5s ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(2.5);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-badge">
+        <span>🎮</span> Game Hub
+      </div>
+      <h1>Выбери игру</h1>
+      <p>Нажми на карточку, чтобы получить ID</p>
+    </header>
+
+    <div class="menu-title">Доступные игры</div>
+    <div class="menu-grid" id="menu">
+      <div class="game-card pubg" data-game="pubg" onclick="selectGame(this, 'pubg')">
+        <div class="game-icon">🪖</div>
+        <div class="game-name">PUBG Mobile</div>
+        <div class="game-status">Доступно</div>
+      </div>
+
+      <div class="game-card disabled">
+        <span class="soon-badge">Скоро</span>
+        <div class="game-icon">⚔️</div>
+        <div class="game-name">Free Fire</div>
+        <div class="game-status">Скоро</div>
+      </div>
+
+      <div class="game-card disabled">
+        <span class="soon-badge">Скоро</span>
+        <div class="game-icon">🔫</div>
+        <div class="game-name">Call of Duty</div>
+        <div class="game-status">Скоро</div>
+      </div>
+
+      <div class="game-card disabled">
+        <span class="soon-badge">Скоро</span>
+        <div class="game-icon">🎯</div>
+        <div class="game-name">Standoff 2</div>
+        <div class="game-status">Скоро</div>
+      </div>
+    </div>
+
+    <div class="result-panel" id="result">
+      <div class="result-card">
+        <div class="result-label">PUBG Mobile ID</div>
+        <div class="result-id" id="playerId">Zolo 1D</div>
+        <div class="result-sub">Нажми, чтобы скопировать</div>
+        <button class="copy-btn" id="copyBtn" onclick="copyId()">
+          <span id="copyIcon">📋</span>
+          <span id="copyText">Скопировать ID</span>
+        </button>
+      </div>
+      <div class="back-link" onclick="goBack()">← Вернуться в меню</div>
+    </div>
+
+    <footer class="footer">
+      Telegram Mini App · Game Hub
+    </footer>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#0d1117');
+      tg.setBackgroundColor('#0d1117');
+      // Enable closing confirmation if needed
+      // tg.enableClosingConfirmation();
+    }
+
+    function haptic(type = 'light') {
+      if (tg?.HapticFeedback) {
+        if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+        else if (type === 'medium') tg.HapticFeedback.impactOccurred('medium');
+        else tg.HapticFeedback.impactOccurred('light');
+      }
+    }
+
+    function selectGame(el, game) {
+      if (game !== 'pubg') return;
+
+      haptic('medium');
+
+      // Mark active
+      document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+
+      // Show result
+      const menu = document.getElementById('menu');
+      const result = document.getElementById('result');
+      const menuTitle = document.querySelector('.menu-title');
+
+      menu.style.display = 'none';
+      menuTitle.style.display = 'none';
+      result.classList.add('visible');
+
+      // Main button
+      if (tg?.MainButton) {
+        tg.MainButton.setText('Скопировать Zolo 1D');
+        tg.MainButton.show();
+        tg.MainButton.onClick(copyId);
+      }
+
+      // Back button
+      if (tg?.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(goBack);
+      }
+    }
+
+    function goBack() {
+      haptic('light');
+
+      document.getElementById('menu').style.display = 'grid';
+      document.querySelector('.menu-title').style.display = 'block';
+      document.getElementById('result').classList.remove('visible');
+      document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+
+      if (tg?.MainButton) tg.MainButton.hide();
+      if (tg?.BackButton) tg.BackButton.hide();
+    }
+
+    function copyId() {
+      const id = 'Zolo 1D';
+      haptic('success');
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(id).then(() => {
+          showCopied();
+        }).catch(() => {
+          fallbackCopy(id);
+        });
+      } else {
+        fallbackCopy(id);
+      }
+
+      if (tg) {
+        tg.showPopup?.({
+          title: 'Скопировано!',
+          message: 'ID «Zolo 1D» скопирован в буфер обмена',
+          buttons: [{ type: 'ok' }]
+        }) || tg.showAlert?.('ID «Zolo 1D» скопирован!');
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showCopied();
+    }
+
+    function showCopied() {
+      const btn = document.getElementById('copyBtn');
+      const icon = document.getElementById('copyIcon');
+      const text = document.getElementById('copyText');
+
+      btn.classList.add('copied');
+      icon.textContent = '✓';
+      text.textContent = 'Скопировано!';
+
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        icon.textContent = '📋';
+        text.textContent = 'Скопировать ID';
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
